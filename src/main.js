@@ -13,6 +13,7 @@ const config= {
     type :Phaser.AUTO,
     width :1300,
     height :600,
+   
     scene :[StartupScene ,GameScene, UserInterfaceScene],   
     physics: {
         default: 'arcade',
