@@ -3,12 +3,12 @@
  * 
  */
 
-const sqllite3 =require('sqlite3').verbose();
+import sqllite3 from 'sqlite3';
 const db =new sqllite3.Database('base_de_donnee.sql');
 
-function getDechet(callback){
+ export function getDechet(callback){
 
-    db.get("SELECT * FROM dechets Limit 1" , (err , row) =>{
+    db.get("SELECT * FROM dechets ORDER BY RANDOM() Limit 1" , (err , row) =>{
    
         if(err){
 
@@ -16,10 +16,10 @@ function getDechet(callback){
         } 
         else if(!row){
     
-         console.warn("Aucun donnée correspondante");
+         console.warn("Aucune donnée correspondante");
          callback(null);
         } else{
-       
+            callback(row);
             console.log(row);
         }
 
@@ -29,4 +29,23 @@ function getDechet(callback){
 
 
 }
-module.exports ={getDechet}
+
+
+export function getDechetParNiveaux(nombreDechet ,callback){
+    const dechetsParNiveaux= 'SELECT * FROM dechets ORDER BY RANDOM() Limit ?';
+
+    db.all(dechetsParNiveaux ,[nombreDechet] ,(err , rows)=>{
+
+       if(err){
+        return console.error(err.message);
+       } else if(!row){
+        callback(null);
+
+       }else{
+        callback(row);
+       }
+
+    } );
+
+}
+

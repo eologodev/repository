@@ -1,3 +1,5 @@
+
+
 -- Table des types de poubelles
 CREATE TABLE poubelles (
     id INT ,
