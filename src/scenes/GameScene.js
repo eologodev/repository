@@ -90,7 +90,7 @@ export default class GameScene extends Phaser.Scene{
 
 
        if(this.vies<=0) {
-        this.RecommerNiveau();
+        this.RecommcererNiveau();
        }
 
     }
