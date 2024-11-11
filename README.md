@@ -1,5 +1,5 @@
 # RecycQuest
-  Jeux eductif RecycQuest 
+  Un jeux eductif RecycQuest 
 
 ## Description
 RecycQuest un jeu éducatif destiné aux enfants et aux adultes,il conçu pour sensibiliser ces derniers au tri des déchets dans le cadre du développement durable.Cela va renforcer les comportements  des joueurs envers l'environnement.
@@ -8,16 +8,16 @@ RecycQuest un jeu éducatif destiné aux enfants et aux adultes,il conçu pour s
  -Tri des déchets :Le joueur trie différents déchets dans les bonnes poubelles (déposer chaque déchets dans la poubelle corespondente)
  -Système de score :Le joueur vas avoir au départ 2 vies , lorsque ya une erreur de tri il va perdre une vie et si il n'a plus de vies la partie sera fini (Game over)
  -Système de points : A chaque fois que le joueur fait un tri correct il gagne des points
- -Chronomètrage : Le temps limité par niveau et si le temps s'écoule il va perdre une vie
- -Progression des niveaux: À chaque montée de niveau, la difficulté augmente (plus de déchets et moins de temps)
+ -Chronomètrage : Le temps est limité par niveau et si le temps s'écoule il va perdre une vie
+ -Progression des niveaux: À chaque montée de niveau, la difficulté augmente (il y aura plus de dechet)
 
 ## Comment jouer a RecycQuest
- Vous devez trier différents types de déchets en les plaçant dans les poubelles convenues. Au début, vous allez avoir 2 vies, et à chaque erreur de tri, vous perdez une vie. Chaque niveau doit être terminé dans un temps limité. Si le temps s'écoule, vous perdrez une vie. Les joueurs gagnent des points pour chaque déchet trié correctement. Les niveaux deviennent progressivement plus difficiles, avec plus de déchets à trier et moins de temps.
+ Vous devez mettre chaque dechet à sa poubelle correspondante. Au début, vous allez avoir 2 vies, et à chaque erreur de tri, vous perdez une vie. Chaque niveau doit être terminé dans un temps limité. Si le temps s'écoule sans que vous ne terminez de trier, vous perdrez une vie. Les joueurs gagnent des points pour chaque déchet trié correctement. Les niveaux deviennent progressivement plus difficiles, avec plus de déchets à trier et moins de temps.
 
 ## Technologies utilisées
 -JavaScript:pour la logique du jeu (factions,actions,regles ...)
 -Phaser:framework pour créer des jeux 2D 
--Tableau : pour stocker les poubelles
+-Tableau : pour stocker les poubelles et les dechets 
 -Git:gérer le projet et travailler en équipe
 
 ## Membres du groupe
