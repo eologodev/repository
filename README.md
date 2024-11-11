@@ -1,5 +1,5 @@
 # RecycQuest
-  Un jeux eductif RecycQuest 
+  Un jeux educatif 
 
 ## Description
 RecycQuest un jeu éducatif destiné aux enfants et aux adultes,il conçu pour sensibiliser ces derniers au tri des déchets dans le cadre du développement durable.Cela va renforcer les comportements  des joueurs envers l'environnement.
