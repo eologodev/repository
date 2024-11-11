@@ -2,7 +2,7 @@
  * Permet de charger la scene principale du jeu
  */
 import Niveaux from "../Niveaux.js";
-//import { getDechetParNiveaux } from "../db.js";
+
 export default class GameScene extends Phaser.Scene{
 
     constructor(){
@@ -21,6 +21,7 @@ export default class GameScene extends Phaser.Scene{
         this.score=0;
 
        let nombreDechets= Niveaux[this.ActuelNiveau].nombreDechet;
+       this.scene.start('UserInterfaceScene')
 
       /*getDechetParNiveaux(nombreDechets ,(dechets) =>{
         this.chargerDechets(dechets);
@@ -28,6 +29,11 @@ export default class GameScene extends Phaser.Scene{
 
         this.add.text(100, 100, 'Le jeu fonctionne !', { fontSize: '32px', fill: '#fff' });
              //implementer le reste;
+
+             this.time.delayedCall(2000, () => {
+              this.scene.start('UserInterfaceScene');  // // une fois que le scene de demarage du jeu est charger , demarer la scene du jeu
+          });
+      
     }
 
 
@@ -65,18 +71,19 @@ export default class GameScene extends Phaser.Scene{
 
 
 
-    chargerDechets(){
-
-    }
+    
 
 
 
     //Associer chaque déchet à sa poubelle correspondante. (Fatou)
-    TrierDechets(){
-
+    TrierDechets(dechet, typeDechet){
+      // je verifie d'abord si le dechet exite 
+      
     }
+     
 
-    // créer un système de détection des erreurs de tri.
+
+    // créer un système de détection des erreurs de tri(Mame Faty).
     VerifierTri(){
 
     }

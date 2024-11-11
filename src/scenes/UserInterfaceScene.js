@@ -5,10 +5,25 @@
 export default class UserInterfaceScene extends Phaser.Scene {
     constructor() {
       super('UserInterfaceScene');
-    }
   
-    create() {
+     
      
     }
-  }
+    create ()
+    {
+        this.registry.set('highscore', 0);
+
+        this.scene.start('Preloader');
+
+       
+    }
+  
+
+
+
+ 
+}
+
+
+  
   
