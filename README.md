@@ -37,7 +37,7 @@ RecycQuest est un jeu éducatif destiné aux enfants et aux adultes, conçu pour
 
 ## Installation
 
-```bash
+
 git clone https://gitlab.univ-lr.fr/projets-l2-2024/code-girls/recycquest.git
 cd recycquest
 
