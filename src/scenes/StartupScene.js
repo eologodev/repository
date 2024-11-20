@@ -22,7 +22,7 @@ create(){
     this.add.image(1300, 600, 'imagechargement'); // Ajuster la position selon la taille de l'écran
     const loadingText = this.add.text(400, 500, 'Chargement...', { font: '32px Arial', fill: '#ffffff' }).setOrigin(0.5);
 
-    this.time.delayedCall(20000, () => {
+    this.time.delayedCall(2000, () => {
         this.scene.start('GameScene');  // // une fois que le scene de demarage du jeu est charger , demarer la scene du jeu
     });
 
