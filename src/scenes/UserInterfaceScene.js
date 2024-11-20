@@ -6,17 +6,18 @@ export default class UserInterfaceScene extends Phaser.Scene {
     constructor() {
       super('UserInterfaceScene');
     }
+    image;
     preload ()
     {
-        this.load.setBaseURL('https://cdn.phaserfiles.com/v385');
-        this.load.image('eye', 'assets/pics/lance-overdose-loader-eye.png');
+
+        this.load.image('eye', 'assets/image0.jpeg');
     }
 
     create() {
 
       //developpeur Mame Faty Seck
       const sprite = this.add.sprite(100, 300, 'eye').setInteractive();
-
+      
       //  Activer l'interrogation du pointeur uniquement lorsque vous déplacez la souris
        
       //  Cela vérifiera le pointeur par rapport aux objets interactifs uniquement lorsque vous déplacerez la souris.

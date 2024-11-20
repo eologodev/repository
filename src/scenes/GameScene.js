@@ -51,7 +51,7 @@ export default class GameScene extends Phaser.Scene{
           }).setInteractive();
   
           // Ajouter un événement de clic
-          text.on('pointerdown', () => {
+          text.on('pointerup', () => {
               this.ouvrirNiveau(index);
           });
   
