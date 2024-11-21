@@ -13,16 +13,22 @@ export default class GameScene extends Phaser.Scene{
         this.score;
         this.ActuelNiveau =0;
     }
-   
 
+    preload() { 
+        this.load.image('arrier_plan', 'assert/arrier_plan.png'); // image d'arrière-plan }
+        this.load.image('infoIcon', 'assets/information.png'); // icône d'information 
+        this.load.image('closeIcon', 'assets/fermer.png'); // icône de fermeture 
+    }
     //permet d'initialiser les elements du jeu un fois que toutes les actifs(images , son ) sont precharger
     create(){
+
+        this.add.image(this.scale.width / 2, this.scale.height / 2, 'arrier_plan') .setDisplaySize(this.scale.width, this.scale.height);
+        
         this.afficherNiveaux(this.ActuelNiveau);
         this.vies=2;
         this.score=0;
 
        let nombreDechets= Niveaux[this.ActuelNiveau].nombreDechet;
-       this.scene.start('UserInterfaceScene')
 
       /*getDechetParNiveaux(nombreDechets ,(dechets) =>{
         this.chargerDechets(dechets);
@@ -35,10 +41,20 @@ export default class GameScene extends Phaser.Scene{
         this.afficherNiveaux(() =>{
           this.scene.start('UserInterfaceScene', { niveau: indiceNiv });
         });
+
+       // Ajouter l'icône d'information 
+       const infoIcon = this.add.image(this.scale.width - 50, this.scale.height - 50, 'infoIcon').setInteractive();
+        infoIcon.on('pointerup', () => { 
+        this.showRulesPopup(); }); 
     }
 
-
-    
+    showRulesPopup() { // Créer une fenêtre les règles du jeu
+         const popupBg = this.add.rectangle(this.scale.width / 2, this.scale.height / 2, 400, 300, 0x000000).setAlpha(0.8); 
+         const closeIcon = this.add.image(popupBg.x + popupBg.width / 2 - 20, popupBg.y - popupBg.height / 2 + 20, 'closeIcon').setInteractive();
+          const rulesText = this.add.text(popupBg.x, popupBg.y, 'Règles du jeu:\n', { fontSize: '16px', fill: '#fff', align: 'center' }).setOrigin(0.5); 
+      
+          closeIcon.on('pointerup', () => { popupBg.destroy(); closeIcon.destroy(); rulesText.destroy(); }); 
+        }
     //developpeur Mame Faty seck
     // methode pour afficher le niveau;
     afficherNiveaux() {
@@ -96,14 +112,15 @@ export default class GameScene extends Phaser.Scene{
 
 
 
-    
+    chargerDechets(){
+
+    }
 
 
 
     //Associer chaque déchet à sa poubelle correspondante. (Fatou)
-    TrierDechets(dechet, typeDechet){
-      // je verifie d'abord si le dechet exite 
-      
+    TrierDechets(){
+
     }
 
     // créer un système de détection des erreurs de tri.(Mame Faty)
@@ -130,3 +147,4 @@ export default class GameScene extends Phaser.Scene{
 
 
 }
+

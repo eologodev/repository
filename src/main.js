@@ -5,7 +5,7 @@
 import GameScene from "./scenes/GameScene.js";
 import StartupScene from "./scenes/StartupScene.js";
 import UserInterfaceScene from "./scenes/UserInterfaceScene.js";
-import poubelleScene from "./scenes/poubelleScene.js";
+
 
 
 const config= {
@@ -14,7 +14,7 @@ const config= {
     width :1300,
     height :600,
    
-    scene :[StartupScene ,GameScene, UserInterfaceScene, poubelle],   
+    scene :[StartupScene ,GameScene, UserInterfaceScene],   
     physics: {
         default: 'arcade',
         arcade :{

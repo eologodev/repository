@@ -9,11 +9,14 @@ export default class UserInterfaceScene extends Phaser.Scene {
     image;
     preload ()
     {
-       
-        this.load.image('eye', 'assets/sprite/lance-overdose-loader-eye.png');
+      //this.load.image('arrier_plan2', 'assets/arrier_plan2.jpg'); 
+      this.load.image('eye', 'assets/journal.png');
     }
 
     create() {
+
+      // this.add.image(this.scale.width / 2, this.scale.height / 2, 'arrier_plan2') .setDisplaySize(this.scale.width, this.scale.height);
+        
 
       //developpeur Mame Faty Seck
       const sprite = this.add.sprite(100, 300, 'eye').setInteractive();
