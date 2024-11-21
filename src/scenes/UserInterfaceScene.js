@@ -9,8 +9,8 @@ export default class UserInterfaceScene extends Phaser.Scene {
     image;
     preload ()
     {
-
-        this.load.image('eye', 'assets/image0.jpeg');
+       
+        this.load.image('eye', 'assets/sprite/lance-overdose-loader-eye.png');
     }
 
     create() {
