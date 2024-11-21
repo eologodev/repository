@@ -12,21 +12,29 @@ constructor(){
 
 preload(){
     // permet de charger des images
-    this.load.image('imagechargement.webp' ,'/assets/imagechargement.webp');
+    
+    this.load.image('buttonBG', 'assets/image.jpg');
+  
     
 }
 
 create(){
-    console.log('StartupScene is running');
-    this.add.text(400, 300, 'Hello, Phaser!', { fontSize: '32px' }).setOrigin(0.5);
-    this.add.image(1300, 600, 'imagechargement'); // Ajuster la position selon la taille de l'écran
-    const loadingText = this.add.text(400, 500, 'Chargement...', { font: '32px Arial', fill: '#ffffff' }).setOrigin(0.5);
 
-    this.time.delayedCall(2000, () => {
-        this.scene.start('GameScene');  // // une fois que le scene de demarage du jeu est charger , demarer la scene du jeu
+
+
+    const bg = this.add.image(600, 300,'buttonBG').setInteractive();
+    //const text = this.add.image(0, 0, 'buttonText');
+    //const container = this.add.container(400, 300, [ bg, text ]);
+    bg.on('pointerup', () => {
+        this.loadImage();
     });
+  
 
    
+}
+loadImage ()
+{
+    this.scene.start('GameScene');
 }
 
 
