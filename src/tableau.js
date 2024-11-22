@@ -11,17 +11,18 @@ const data = [
     
     
     const dechet = [
-        {id:1, dechet:'Bouteille en verre'},
-        {id:2, dechet:'Bouteille en plastique'},
-        {id:3, dechet:'Journal'},
-        {id:2, dechet:'Gobelet en plastique'},
-        {id:2, dechet:'Boîte de conserve'},
-        {id:4, dechet:'Reste de repas'},
-        {id:2, dechet:'Couche'},
-        {id:6, dechet:'Pile'},
-        {id:2, dechet:'Canette en aluminium'},
-        {id:5, dechet:'feuille de plante'},
-        {id:4, dechet:'Pot de yaourt'},
+        {id:1, dechet:'Bouteille en verre', image: './asset/bouteille-en-verre.png'},
+        {id:2, dechet:'Bouteille en plastique', image: './asset/bouteille-en-plastique.png'},
+        {id:3, dechet:'Journal', image: './asset/journal.png'},
+        {id:2, dechet:'Gobelet en plastique', image: './asset/goblet-en-plastique.png'},
+        {id:2, dechet:'Boîte de conserve', image: './asset/boite-de-consereve.png'},
+        {id:4, dechet:'Reste de repas', image: './asset/reste-de-repas.png'},
+        {id:2, dechet:'Couche', image: './asset/couche.png'},
+        {id:6, dechet:'Pile', image: './asset/pile.png'},
+        {id:2, dechet:'Canette en aluminium', image: './assetcanette-en-aluminium.png'},
+        {id:5, dechet:'feuille de plante', image: './asset/feuille-de-plante.png'},
+        {id:4, dechet:'Pot de yaourt', image: './asset/pot-de-yaourt.png'},
+        
     
     ]
     
