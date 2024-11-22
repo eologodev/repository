@@ -34,4 +34,4 @@ const data = [
         { corps: 0xff00ff, couvercle: 0x800080 }, // Magenta
         { corps: 0x00ffff, couvercle: 0x008080 }  // Cyan
     ];
-    export default base ;
+    export default tableau ;
