@@ -48,20 +48,20 @@ export default class UserInterfaceScene extends Phaser.Scene {
 
       // Création de 6 poubelles alignées
       const couleurs = [
-          { corps: 0x00ff00, couvercle: 0x008000 },
-          { corps: 0x0000ff, couvercle: 0x000080 },
-          { corps: 0xffff00, couvercle: 0x808000 },
-          { corps: 0xff0000, couvercle: 0x800000 },
-          { corps: 0xff00ff, couvercle: 0x800080 },
-          { corps: 0x00ffff, couvercle: 0x008080 }
-      ];
+        { corps: 0x00ff00, couvercle: 0x008000 },  // Vert
+        { corps: 0x0000ff, couvercle: 0x000080 },  // Bleu
+        { corps: 0xffff00, couvercle: 0x808000 },  // Jaune
+        { corps: 0x8B4513, couvercle: 0x5D3A1A },  // Marron
+        { corps: 0x800080, couvercle: 0x4B0082 },  // Violet
+        { corps: 0x808080, couvercle: 0x404040 }   // Gris
+    ];
 
       couleurs.forEach((couleur, index) => {
-          this.creerPoubelle(150 + index * 180, 350, couleur.corps, couleur.couvercle);
+          this.creerPoubelle(150 + index * 180, 500, couleur.corps, couleur.couvercle);
       });
 
       // Ajouter un texte explicatif
-      this.add.text(600, 50, 'Bienvenue', {
+      this.add.text(600, 50, 'Recycquest', {
           fontSize: '40px',
           fill: '#333333',
           fontStyle: 'bold'

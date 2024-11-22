@@ -26,12 +26,12 @@ const data = [
     
     ]
     
-    const couleurspoubelle = [
-        { corps: 0x00ff00, couvercle: 0x008000 }, // Vert
-        { corps: 0x0000ff, couvercle: 0x000080 }, // Bleu
-        { corps: 0xffff00, couvercle: 0x808000 }, // Jaune
-        { corps: 0xff0000, couvercle: 0x800000 }, // Rouge
-        { corps: 0xff00ff, couvercle: 0x800080 }, // Magenta
-        { corps: 0x00ffff, couvercle: 0x008080 }  // Cyan
+    const couleurs = [
+        { corps: 0x00ff00, couvercle: 0x008000 },  // Vert
+        { corps: 0x0000ff, couvercle: 0x000080 },  // Bleu
+        { corps: 0xffff00, couvercle: 0x808000 },  // Jaune
+        { corps: 0x8B4513, couvercle: 0x5D3A1A },  // Marron
+        { corps: 0x800080, couvercle: 0x4B0082 },  // Violet
+        { corps: 0x808080, couvercle: 0x404040 }   // Gris
     ];
     export default tableau ;
