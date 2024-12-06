@@ -4,8 +4,8 @@
 export default class UserInterfaceScene extends Phaser.Scene {
   constructor() {
       super('UserInterfaceScene');
-      this.score = 0;
-      this.lives = 2;
+      this.score = 80;
+      this.vie = 2;
       this.scoreText;
       this.livesText;
   }
@@ -26,15 +26,17 @@ export default class UserInterfaceScene extends Phaser.Scene {
 }
 
   create() {
-    this.scoreText = this.add.text(16, 16, 'Score: 0', {
-      fontSize: '32px',
-      fill: '#000'
-  });
-  this.livesText = this.add.text(16, 56, 'Vies: 2', {
-    fontSize: '32px',
-    fill: '#000'
-});
-
+   // afficher le score et les vie actuel 
+  
+        this.scoreText = this.add.text(16, 16, 'Score: ' + this.score, {
+            fontSize: '32px',
+            fill: '#000'
+        });
+        this.livesText = this.add.text(16, 56, 'Vies: ' + this.vie, {
+            fontSize: '32px',
+            fill: '#000'
+        });
+    
       const { width, height } = this.scale;
 
       console.log('Création de la scène UserInterfaceScene');
@@ -68,10 +70,6 @@ export default class UserInterfaceScene extends Phaser.Scene {
           x: 1000,
           duration: 5000
       });
-
-      
-
-
       // Création de 6 poubelles alignées
       const couleurs = [
         { corps: 0x00ff00, couvercle: 0x008000 },  // Vert
@@ -92,7 +90,20 @@ export default class UserInterfaceScene extends Phaser.Scene {
           fill: '#333333',
           fontStyle: 'bold'
       }).setOrigin(0.5);
-  }
+
+      this.scene.get('GameScene').events.on('updateUI', this.updateUI, this);
+
+    // bouton pour acheter les vie
+    this.buyLifeButton = this.add.text(width - 500, 30, 'Achat des vies', {
+        fontSize: '18px',
+        fill: '#000',
+        backgroundColor: '#f0f0f0',
+        padding: { x: 10, y: 5 }
+    }).setInteractive();
+
+    this.buyLifeButton.on('pointerup', this.acheterVie, this);
+}
+
 
   creerPoubelle(x, y, couleurCorps, couleurCouvercle) {
       let container = this.add.container(x, y);
@@ -125,4 +136,43 @@ export default class UserInterfaceScene extends Phaser.Scene {
 
       return container;
   }
+  updateUI(score, vies) {
+    this.score = score;
+    this.vie = vies;
+    this.scoreText.setText('Score: ' + this.score);
+    this.livesText.setText('Vies: ' + this.vie);
+}
+
+acheterVie() {
+    if (this.score >= 40) {
+        this.score -= 40;
+        this.vie += 1;
+        this.scene.get('GameScene').vies += 1;
+        this.scene.get('GameScene').score = this.score;
+        this.updateUI(this.score, this.vie);
+    } else {
+        this.afficherPopupScoreInsuffisant();
+    }
+}
+
+afficherPopupScoreInsuffisant() {
+    const popupBg = this.add.rectangle(this.scale.width / 2, this.scale.height / 2, 300, 200, 0x000000).setAlpha(0.8);
+    const message = this.add.text(this.scale.width / 2, this.scale.height / 2 - 20, 'Score insuffisant pour\nacheter une vie!', {
+        fontSize: '20px',
+        fill: '#fff',
+        align: 'center'
+    }).setOrigin(0.5);
+    const closeButton = this.add.text(this.scale.width / 2, this.scale.height / 2 + 40, 'Fermer', {
+        fontSize: '18px',
+        fill: '#fff',
+        backgroundColor: '#333',
+        padding: { x: 10, y: 5 }
+    }).setInteractive().setOrigin(0.5);
+
+    closeButton.on('pointerup', () => {
+        popupBg.destroy();
+        message.destroy();
+        closeButton.destroy();
+    });
+}
 }

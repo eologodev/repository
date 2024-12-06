@@ -131,18 +131,45 @@ export default class GameScene extends Phaser.Scene{
     /*Implémenter la perte de vie en cas de tri incorrect
      et ajouter une vie supplémentaire en cas de victoire. (Fatou et Melisa)
     */
-    mettreAjourVie(){
-
-
-
-
-       if(this.vies<=0) {
-        this.RecommcererNiveau();
-       }
-
+     mettreAjourVie(triCorrect) {
+        if (triCorrect) {
+            // Si le tri est correct, on ajoute 10 points au score
+            this.score += 10;
+        } else {
+            // Si le tri est incorrect, on retire une demi-vie
+            this.vies -= 0.5;
+        }
+    
+        // Vérifier si le joueur a assez de points pour acheter une vie
+        if (this.score >= 0) {
+            // Afficher un bouton ou une option pour acheter une vie
+            this.afficherOptionAchatVie();
+        }
+    
+        // Vérifier si le joueur a perdu toutes ses vies
+        if (this.vies <= 0) {
+            this.RecommcererNiveau();
+        }
+    
+        // Mettre à jour l'affichage du score et des vies
+        this.mettreAJourAffichage();
     }
-
-
+    
+    afficherOptionAchatVie() {
+        // Créer un bouton pour acheter une vie
+        const boutonAchatVie = this.add.text(this.scale.width / 2, this.scale.height - 50, 'Acheter une vie (40 points)', {
+            fontSize: '24px',
+            fill: '#fff',
+            backgroundColor: '#000'
+        }).setOrigin(0.5).setInteractive();
+    
+        boutonAchatVie.on('pointerup', () => {
+            if (this.score >= 40) {
+                this.score -= 40;
+                this.vies += 1;
+            }
+        });
+    }
 
 
 
