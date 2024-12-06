@@ -4,14 +4,37 @@
 export default class UserInterfaceScene extends Phaser.Scene {
   constructor() {
       super('UserInterfaceScene');
+      this.score = 0;
+      this.lives = 2;
+      this.scoreText;
+      this.livesText;
   }
 
   preload() {
-      this.load.image('eye', 'assets/journal.png');
-      this.load.image('background', 'assets/background.png'); // Assurez-vous que ce fichier existe
-  }
+      this.load.image('Bouteille en verre', 'assets/bouteille-en-verre.png');
+      this.load.image('Bouteille en plastique', 'assets/bouteille-en-plastique.png');
+      this.load.image('Journal', 'assets/journal.png');
+      this.load.image('Gobelet en plastique', 'assets/goblet-en-plastique.png');
+      this.load.image('Boîte de conserve', 'assets/boite-de-consereve.png');
+      this.load.image('Reste de repas', 'assets/reste-de-repas.png');
+      this.load.image('Couche', 'assets/couche.png');
+      this.load.image('Pile', 'assets/pile.png');
+      this.load.image('Canette en aluminium', 'assets/canette-en-aluminium.png');
+      this.load.image('feuille de plante', 'assets/feuille-de-plante.png');
+      this.load.image('Pot de yaourt', 'assets/pot-de-yaourt.png');
+      this.load.image('carton', 'assets/carton-de-lait.png');
+}
 
   create() {
+    this.scoreText = this.add.text(16, 16, 'Score: 0', {
+      fontSize: '32px',
+      fill: '#000'
+  });
+  this.livesText = this.add.text(16, 56, 'Vies: 2', {
+    fontSize: '32px',
+    fill: '#000'
+});
+
       const { width, height } = this.scale;
 
       console.log('Création de la scène UserInterfaceScene');
@@ -22,11 +45,11 @@ export default class UserInterfaceScene extends Phaser.Scene {
           this.add.image(0, 0, 'background').setOrigin(0, 0).setDisplaySize(width, height);
       } else {
           console.error("Erreur: L'image 'background' n'a pas été trouvée");
-          this.cameras.main.setBackgroundColor('#c8ad7f'); // Mettre un fond bleu pour diagnostic
+          this.cameras.main.setBackgroundColor('#ffffff'); // Mettre un fond bleu pour diagnostic
       }
 
       // Développeur: Mame Faty Seck
-      const sprite = this.add.sprite(100, 300, 'eye').setInteractive();
+      const sprite = this.add.sprite(100, 300, 'carton').setInteractive();
 
       // Activer l'interrogation du pointeur uniquement lorsque vous déplacez la souris
       this.input.setPollOnMove();
@@ -46,6 +69,9 @@ export default class UserInterfaceScene extends Phaser.Scene {
           duration: 5000
       });
 
+      
+
+
       // Création de 6 poubelles alignées
       const couleurs = [
         { corps: 0x00ff00, couvercle: 0x008000 },  // Vert
@@ -61,7 +87,7 @@ export default class UserInterfaceScene extends Phaser.Scene {
       });
 
       // Ajouter un texte explicatif
-      this.add.text(600, 50, 'Recycquest', {
+      this.add.text(600, 50, 'Niveau 1', {
           fontSize: '40px',
           fill: '#333333',
           fontStyle: 'bold'
