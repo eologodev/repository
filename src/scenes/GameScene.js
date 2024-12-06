@@ -51,7 +51,7 @@ export default class GameScene extends Phaser.Scene{
     showRulesPopup() { // Créer une fenêtre les règles du jeu
          const popupBg = this.add.rectangle(this.scale.width / 2, this.scale.height / 2, 400, 300, 0x000000).setAlpha(0.8); 
          const closeIcon = this.add.image(popupBg.x + popupBg.width / 2 - 20, popupBg.y - popupBg.height / 2 + 20, 'closeIcon').setInteractive();
-          const rulesText = this.add.text(popupBg.x, popupBg.y, 'Règles du jeu:\n', { fontSize: '16px', fill: '#fff', align: 'center' }).setOrigin(0.5); 
+          const rulesText = this.add.text(popupBg.x, popupBg.y, 'Règles du jeu:\nChaque type de déchet doit être placé\n dans la poubelle qui lui est destinée. \nSoyez attentif aux couleurs et aux\n symboles pour ne pas commettre\n d’erreurs !\n', { fontSize: '16px', fill: '#fff', align: 'center' }).setOrigin(0.5); 
       
           closeIcon.on('pointerup', () => { popupBg.destroy(); closeIcon.destroy(); rulesText.destroy(); }); 
         }

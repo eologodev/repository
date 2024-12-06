@@ -11,8 +11,8 @@ import UserInterfaceScene from "./scenes/UserInterfaceScene.js";
 const config= {
 
     type :Phaser.AUTO,
-    width :1300,
-    height :600,
+    width :window.innerWidth-20,
+    height :window.innerHeight-20,
    
     scene :[StartupScene ,GameScene, UserInterfaceScene],   
     physics: {
