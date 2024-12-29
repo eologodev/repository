@@ -1,128 +1,328 @@
-/**
- * Permet de séparer l'interface de l'utilisateur de la gestion du jeu
- */
+import { Couleurs, Poubelles, Tabdechets } from '../data.js';
 export default class UserInterfaceScene extends Phaser.Scene {
-  constructor() {
-      super('UserInterfaceScene');
-      this.score = 0;
-      this.lives = 2;
-      this.scoreText;
-      this.livesText;
-  }
+    constructor() {
+        super('UserInterfaceScene');
+        this.score = 80;
+        this.lives = 6;
+        this.scoreText = null;
+        this.livesText = null;
+        this.niveau = 0;
+        this.nextNiveau = false;
+        this.poubelles = [];
+    }
 
-  preload() {
-      this.load.image('Bouteille en verre', 'assets/bouteille-en-verre.png');
-      this.load.image('Bouteille en plastique', 'assets/bouteille-en-plastique.png');
-      this.load.image('Journal', 'assets/journal.png');
-      this.load.image('Gobelet en plastique', 'assets/goblet-en-plastique.png');
-      this.load.image('Boîte de conserve', 'assets/boite-de-consereve.png');
-      this.load.image('Reste de repas', 'assets/reste-de-repas.png');
-      this.load.image('Couche', 'assets/couche.png');
-      this.load.image('Pile', 'assets/pile.png');
-      this.load.image('Canette en aluminium', 'assets/canette-en-aluminium.png');
-      this.load.image('feuille de plante', 'assets/feuille-de-plante.png');
-      this.load.image('Pot de yaourt', 'assets/pot-de-yaourt.png');
-      this.load.image('carton', 'assets/carton-de-lait.png');
-}
+    preload() {
+        Tabdechets.forEach(({ image }) => this.load.image(image.split('/').pop(), image));
+    }
 
-  create() {
-    this.scoreText = this.add.text(16, 16, 'Score: 0', {
-      fontSize: '32px',
-      fill: '#000'
-  });
-  this.livesText = this.add.text(16, 56, 'Vies: 2', {
-    fontSize: '32px',
-    fill: '#000'
-});
+    create() {
+        // UI initialisation
+        this.scoreText = this.add.text(16, 16, `Score: ${this.score}`, { fontSize: '32px', fill: '#000' });
+        this.livesText = this.add.text(16, 56, `Vies: ${this.lives}`, { fontSize: '32px', fill: '#000' });
 
-      const { width, height } = this.scale;
+        const { width, height } = this.scale;
+        const gameScene = this.scene.get('GameScene');
+        this.niveau = gameScene.ActuelNiveau || 1;
 
-      console.log('Création de la scène UserInterfaceScene');
+        if (this.textures.exists('background')) {
+            this.add.image(0, 0, 'background').setOrigin(0, 0).setDisplaySize(width, height);
+        } else {
+            this.cameras.main.setBackgroundColor('#ffffff');
+        }
 
-      // Vérifier si l'image 'background' est chargée
-      if (this.textures.exists('background')) {
-          console.log("L'image 'background' est chargée");
-          this.add.image(0, 0, 'background').setOrigin(0, 0).setDisplaySize(width, height);
-      } else {
-          console.error("Erreur: L'image 'background' n'a pas été trouvée");
-          this.cameras.main.setBackgroundColor('#ffffff'); // Mettre un fond bleu pour diagnostic
-      }
+        // Ajout des poubelles en fonction des données
+        Couleurs.forEach((couleur, index) => {
+            const poubelle = Poubelles[index];
+            this.creerPoubelle(150 + index * 200, height - 100, couleur.corps, couleur.couvercle, poubelle.typeDechet);
+            this.add.text(150 + index * 200, height - 100, poubelle.typeDechet, { fontSize: '8px', fill: '#000', fontStyle: 'bold' }).setOrigin(0.5);           
+        });
 
-      // Développeur: Mame Faty Seck
-      const sprite = this.add.sprite(100, 300, 'carton').setInteractive();
+        // Niveau et instructions
+        this.add.text(600, 50, 'Déchets à trier:', { fontSize: '24px', fill: '#000' });
+        this.add.text(600, 100, `Niveau: ${this.niveau}`, { fontSize: '24px', fill: '#000' });
 
-      // Activer l'interrogation du pointeur uniquement lorsque vous déplacez la souris
-      this.input.setPollOnMove();
+        // Boutons interactifs
+        this.setupUIButtons(width);
 
-      // Événements
-      this.input.on('gameobjectover', (pointer, gameObject) => {
-          gameObject.setTint(0xff0000);
-      });
-
-      this.input.on('gameobjectout', (pointer, gameObject) => {
-          gameObject.clearTint();
-      });
-
-      this.tweens.add({
-          targets: sprite,
-          x: 1000,
-          duration: 5000
-      });
-
-      
+        // Événements
+        this.scene.get('GameScene').events.on('updateUI', this.updateUI, this);
+        this.input.on('drag', (pointer, gameObject, dragX, dragY) => gameObject.setPosition(dragX, dragY));
+        this.input.on('dragend', (pointer, gameObject) => this.verifierPlacement(gameObject));
+        this.input.on('drop', (pointer, gameObject) => this.verifierPlacement(gameObject));
 
 
-      // Création de 6 poubelles alignées
-      const couleurs = [
-        { corps: 0x00ff00, couvercle: 0x008000 },  // Vert
-        { corps: 0x0000ff, couvercle: 0x000080 },  // Bleu
-        { corps: 0xffff00, couvercle: 0x808000 },  // Jaune
-        { corps: 0x8B4513, couvercle: 0x5D3A1A },  // Marron
-        { corps: 0x800080, couvercle: 0x4B0082 },  // Violet
-        { corps: 0x808080, couvercle: 0x404040 }   // Gris
-    ];
+        this.genererDechet();
+    }
 
-      couleurs.forEach((couleur, index) => {
-          this.creerPoubelle(150 + index * 180, 500, couleur.corps, couleur.couvercle);
-      });
+   
+    creerPoubelle(x, y, couleurCorps, couleurCouvercle, typeDechet) {
+        const container = this.add.container(x, y);
 
-      // Ajouter un texte explicatif
-      this.add.text(600, 50, 'Niveau 1', {
-          fontSize: '40px',
-          fill: '#333333',
-          fontStyle: 'bold'
-      }).setOrigin(0.5);
-  }
+        const corps = this.add.graphics();
+        corps.fillStyle(couleurCorps, 1);
+        corps.fillRect(-60, -120, 120, 180); 
+        corps.lineStyle(2, 0x000000, 1);
+        corps.strokeRect(-60, -120, 120, 180); 
 
-  creerPoubelle(x, y, couleurCorps, couleurCouvercle) {
-      let container = this.add.container(x, y);
+        const couvercle = this.add.graphics();
+        couvercle.fillStyle(couleurCouvercle, 1);
+        couvercle.fillRect(-65, -140, 130, 30); 
+        couvercle.lineStyle(2, 0x000000, 1);
+        couvercle.strokeRect(-65, -140, 130, 30); 
+        
+        const couverclePoignee = this.add.circle(0, -135, 6, 0x000000); 
+        couverclePoignee.setInteractive();
 
-      // Corps de la poubelle
-      let corps = this.add.graphics();
-      corps.fillStyle(couleurCorps, 1);
-      corps.fillRect(-50, -100, 100, 150);
-      corps.fillStyle(0x000000, 0.1);
-      corps.fillRect(-50, -100, 100, 20);
-      corps.lineStyle(2, 0x000000, 1);
-      corps.strokeRect(-50, -100, 100, 150);
+        couverclePoignee.on('pointerdown', () => {
+            this.tweens.add({
+                targets: couvercle,
+                y: couvercle.y + 20,
+                duration: 50,
+                yoyo: true
+            });
 
-      // Couvercle
-      let couvercle = this.add.graphics();
-      couvercle.fillStyle(couleurCouvercle, 1);
-      couvercle.fillRect(-55, -120, 110, 25);
-      couvercle.lineStyle(2, 0x000000, 1);
-      couvercle.strokeRect(-55, -120, 110, 25);
+            this.afficherPopup(typeDechet);
+        });
 
-      // Poignée du couvercle
-      couvercle.fillStyle(0x000000, 1);
-      couvercle.fillRect(-10, -110, 20, 5);
+        container.add([corps, couvercle, couverclePoignee]);
 
-      // Roues
-      let roueGauche = this.add.circle(-35, 45, 10, 0x333333);
-      let roueDroite = this.add.circle(35, 45, 10, 0x333333);
+        const roueGauche = this.add.circle(-40, 55, 12, 0x333333); 
+        const roueDroite = this.add.circle(40, 55, 12, 0x333333); 
 
-      container.add([corps, couvercle, roueGauche, roueDroite]);
+        container.add([corps, couvercle, roueGauche, roueDroite]);
+        this.poubelles.push({ container, corps, typeDechet });
 
-      return container;
-  }
+        // Ajout des événements de survol
+        container.setInteractive(new Phaser.Geom.Rectangle(-60, -140, 130, 200), Phaser.Geom.Rectangle.Contains);
+        container.on('pointerover', () => {
+            this.tweens.add({
+                targets: container,
+                scaleX: 1.1,
+                scaleY: 1.1,
+                duration: 100
+            });
+            this.tweens.add({
+                targets: couvercle,
+                y: couvercle.y + 20,
+                duration: 100
+            });
+        });
+
+        container.on('pointerout', () => {
+            this.tweens.add({
+                targets: container,
+                scaleX: 1,
+                scaleY: 1,
+                duration: 100
+            });
+            this.tweens.add({
+                targets: couvercle,
+                y: couvercle.y - 20,
+                duration: 100
+            });
+        });
+
+        return container;
+    }
+
+    setupUIButtons(width) {
+        // Acheter une vie
+        this.buyLifeButton = this.add.text(width - 200, 30, 'Acheter une vie (40 pts)', {
+            fontSize: '20px', fontWeight: 'bold', fill: '#fff', backgroundColor: '#3f3', padding: { x: 10, y: 5 }
+        }).setInteractive();
+        this.buyLifeButton.on('pointerup', this.acheterVie, this);
+
+        // Abandonner
+        this.abandonButton = this.add.text(width - 200, 70, 'Abandonner', {
+            fontSize: '20px', fontWeight: 'bold', fill: '#fff', backgroundColor: '#f00', padding: { x: 10, y: 5 }
+        }).setInteractive();
+        this.abandonButton.on('pointerup', this.confirmerAbandon, this);
+
+        
+        // Niveau suivant
+        this.nextLevelButton = this.add.text(width - 200, 110, 'Niveau suivant', {
+            fontSize: '20px', fontWeight: 'bold', fill: '#fff', backgroundColor: '#00f', padding: { x: 10, y: 5 }
+        }).setInteractive();
+        this.nextLevelButton.on('pointerup', () => {
+            this.scene.start('GameScene', { niveau: this.niveau + 1 });
+        });
+        this.nextLevelButton.visible = false;
+
+        // Hover
+        this.buyLifeButton.on('pointerover', () => this.buyLifeButton.setStyle({ fill: '#0f0' }));
+        this.buyLifeButton.on('pointerout', () => this.buyLifeButton.setStyle({ fill: '#fff' }));
+
+        this.abandonButton.on('pointerover', () => this.abandonButton.setStyle({ fill: '#f88' }));
+        this.abandonButton.on('pointerout', () => this.abandonButton.setStyle({ fill: '#fff' }));
+
+    }
+
+    // Mise à jour de l'interface utilisateur
+    updateUI(score, vies) {
+        this.score = score;
+        this.lives = vies;
+        this.scoreText.setText(`Score: ${this.score}`);
+        this.livesText.setText(`Vies: ${this.lives}`);
+    }
+
+    acheterVie() {
+        if (this.score >= 40) {
+            this.score -= 40;
+            this.lives += 1;
+            this.scene.get('GameScene').vies += 1;
+            this.scene.get('GameScene').score = this.score;
+            this.updateUI(this.score, this.lives);
+        } else {
+           //le button devient rouge si le joueur n'a pas assez de points et change le texte
+            this.buyLifeButton.setStyle({ backgroundColor: '#f00' });
+            this.buyLifeButton.setText('Pas assez de points!');
+
+
+        }
+    }
+
+    afficherPopup(message) {
+        const popupBg = this.add.rectangle(this.scale.width / 2, this.scale.height / 2, this.scale.width, this.scale.height, 0x000000, 0.75);
+        const text = this.add.text(this.scale.width / 2, this.scale.height / 2, message, {
+            fontSize: '20px', fill: '#fff', align: 'center'
+        }).setOrigin(0.5);
+
+
+        closeButton.on('pointerup', () => {
+            popupBg.destroy();
+            text.destroy();
+            closeButton.destroy();
+        });
+    }
+
+    confirmerAbandon() {
+        // Fond semi-transparent
+        const popupBg = this.add.rectangle(this.scale.width / 2, this.scale.height / 2, 400, 200, 0x000000, 0.8);
+    
+        // Texte de confirmation
+        const text = this.add.text(this.scale.width / 2, this.scale.height / 2 - 40, 'Voulez-vous vraiment abandonner ?', {
+            fontSize: '18px',
+            fill: '#fff',
+            align: 'center',
+            wordWrap: { width: 380 }
+        }).setOrigin(0.5);
+    
+        // Boutons Oui et Non
+        const confirmButton = this.add.text(this.scale.width / 2 - 80, this.scale.height / 2 + 40, 'Oui', {
+            fontSize: '18px',
+            fill: '#fff',
+            backgroundColor: '#333',
+            padding: { x: 10, y: 5 }
+        }).setInteractive();
+    
+        const cancelButton = this.add.text(this.scale.width / 2 + 80, this.scale.height / 2 + 40, 'Non', {
+            fontSize: '18px',
+            fill: '#fff',
+            backgroundColor: '#333',
+            padding: { x: 10, y: 5 }
+        }).setInteractive();
+    
+        // Événements hover
+        confirmButton.on('pointerover', () => confirmButton.setStyle({ fill: '#0f0' }));
+        confirmButton.on('pointerout', () => confirmButton.setStyle({ fill: '#fff' }));
+    
+        cancelButton.on('pointerover', () => cancelButton.setStyle({ fill: '#f00' }));
+        cancelButton.on('pointerout', () => cancelButton.setStyle({ fill: '#fff' }));
+    
+        // Actions des boutons
+        confirmButton.on('pointerup', () => {
+            this.scene.start('StartupScene');
+            popupBg.destroy();
+            text.destroy();
+            confirmButton.destroy();
+            cancelButton.destroy();
+        });
+    
+        cancelButton.on('pointerup', () => {
+            popupBg.destroy();
+            text.destroy();
+            confirmButton.destroy();
+            cancelButton.destroy();
+        });
+    }
+    
+    genererDechet() {
+        const dechets = Tabdechets;
+        const dechet = Phaser.Math.RND.pick(dechets);
+
+        const x = Phaser.Math.Between(50, 750);
+        const y = 50;
+
+        const dechetSprite = this.add.sprite(x, y, dechet.image.split('/').pop()).setInteractive({ draggable: true });
+        //taille des images 
+        dechetSprite.displayHeight = 100;
+        dechetSprite.displayWidth = 100;
+
+        dechetSprite.dechet = dechet;
+
+        this.input.setDraggable(dechetSprite);
+
+        this.tweens.add({
+            targets: dechetSprite,
+            y: 500,
+            duration: 5000,
+            onComplete: () => {
+                dechetSprite.destroy();
+                this.diminuerVie(1);
+                this.genererDechet();
+            }
+        });
+
+        return dechetSprite;
+    }
+
+    verifierPlacement(dechet) {
+        let placementCorrect = false;
+        this.augmenterScore(20);
+
+        this.poubelles.forEach(({ container, corps, typeDechet }) => {
+            if (Phaser.Geom.Rectangle.Contains(container.getBounds(), dechet.x, dechet.y)) {
+                if (dechet.poubelle === typeDechet) {
+                    placementCorrect = true;
+                    this.augmenterScore(50);
+                }
+
+            }
+        });
+    
+        if (!placementCorrect) {
+            this.diminuerVie(1);
+        }
+    
+        dechet.destroy();
+    
+        if (this.score >= 100) {
+            this.nextNiveau = true;
+        }
+    }
+    
+
+
+    augmenterScore(points) {
+        this.score += points;
+        this.updateUI(this.score, this.lives);
+    }
+
+    diminuerVie(montant) {
+        this.lives -= montant;
+        this.updateUI(this.score, this.lives);
+
+        if (this.lives <= 0) {
+            this.scene.start('GameOverScene', { score: this.score });
+        }
+    }
+
+
+    update() {
+        if (this.nextNiveau) {
+            this.nextLevelButton.on('pointerup', () => {
+                this.scene.start('GameScene', { niveau: this.niveau + 1 });
+            });
+        }
+    } 
 }
