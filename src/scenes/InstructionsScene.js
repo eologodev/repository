@@ -25,20 +25,21 @@ export default class InstructionsScene extends Phaser.Scene {
             'RecycQuest est un jeu de tri de déchets où vous devez',
             'placer les déchets dans la bonne poubelle.',
             '',
-            'Il y a 3 types de déchets :',
-            '- Déchets recyclables',
-            '- Déchets organiques',
-            '- Déchets non recyclables',
-            '',
             'Instructions du jeu :',
             '1. Capturez les déchets qui tombent.',
             '2. Placez-les dans la bonne poubelle.',
             '3. Chaque bon tri rapporte 10 points.',
-            '4. Une erreur réduit vos vies de 1.'
+            '4. Une erreur réduit vos vies de 1',
+            '',
+            'Triche :',
+            'Poubelle jaune : Plastiques et Métaux.',
+            'Poubelle bleue : Papiers et Cartons.',
+            'Poubelle brune : Déchets organiques.',
+            'Poubelle grise : Déchets non recyclables.'
         ];
 
         // Ajouter le texte des instructions
-        let yPosition = 120;
+        let yPosition = 40;
         instructionsText.forEach(line => {
         const textBackground = this.add.graphics();
         textBackground.fillStyle(0x000000, 0.5); // Noir avec 50% de transparence

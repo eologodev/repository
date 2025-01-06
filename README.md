@@ -7,18 +7,16 @@ RecycQuest est un jeu éducatif destiné aux enfants et aux adultes, conçu pour
 ## Fonctionnalités
 
 - **Tri des déchets** : Le joueur doit trier différents déchets dans les bonnes poubelles (déposer chaque déchet dans la poubelle correspondante).
-- **Système de vies** : Le joueur commence avec 2 vies. En cas d'erreur de tri, il perd une vie. Si le joueur n'a plus de vies, la partie se termine (Game Over).
-- **Système de points** : À chaque fois que le joueur effectue un tri correct, il gagne 20 points.
-- **Chronomètre** : Le temps est limité par niveau. Si le temps s'écoule, le jeu se termine.
-- **Progression des niveaux** : À chaque montée de niveau, la difficulté augmente (il y aura plus de déchets à trier).
+- **Système de vies** : Le joueur commence avec 5 vies. En cas d'erreur de tri, il perd une vie. Si le joueur n'a plus de vies, la partie se termine (Game Over).
+- **Système de points** : À chaque fois que le joueur effectue un tri correct, il gagne 10 points.
+- **Progression des niveaux** : À chaque montée de niveau, la difficulté augmente (il y aura plus de déchets à trier et une augmentation de la vitesse).
 
 ## Comment jouer à RecycQuest
 
-1. Triez chaque déchet dans sa poubelle correspondante (définie dans `tableau.js`).
-2. Vous commencez avec 2 vies. Si vous commettez une erreur dans votre tri, vous perdez une vie.
-3. Chaque niveau doit être terminé dans un temps limité. Si le temps s'écoule sans que vous ayez terminé de trier, vous perdrez une vie.
-4. Les joueurs gagnent des points pour chaque déchet trié correctement.
-5. Les niveaux deviennent progressivement plus difficiles, avec plus de déchets à trier et moins de temps.
+1. Triez chaque déchet dans sa poubelle correspondante (définie dans popup du jeu).
+2. Vous commencez avec 5 vies. Si vous commettez une erreur dans votre tri, vous perdez une vie.
+3. Les joueurs gagnent des points pour chaque déchet trié correctement.
+4. Les niveaux deviennent progressivement plus difficiles, avec plus de dechet.
 
 ## Technologies utilisées
 
