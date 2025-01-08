@@ -1,51 +1,196 @@
-import { Niveaux } from '../data.js';
+import { creerPoubelles, dechets, niveaux } from '../data.js';
 
 export default class GameScene extends Phaser.Scene {
     constructor() {
         super('GameScene');
-        this.vies = 3;
-        this.score = 0;
-        this.ActuelNiveau = 0;
+    }
+
+    init(data) {
+        this.level = data.level || 1;
+        this.vies = niveaux[this.level - 1].vies;
+        this.vitesse = niveaux[this.level - 1].vitesse;
+        this.typesDechets = niveaux[this.level - 1].typesDechets;
+        this.score = 80;
     }
 
     preload() {
-        this.load.image('arrier_plan', 'assets/arrier_plan.png'); 
-        this.load.image('infoIcon', 'assets/information.png'); 
-        this.load.image('closeIcon', 'assets/fermer.png');
+        dechets.forEach((dechet) => {
+            this.load.image(dechet.nom, 'images/' + dechet.image);
+        });
+        this.load.audio('success', 'son/success.mp3');
+        this.load.audio('error', 'son/error.mp3');
+        this.load.audio('energy', 'son/energetic.mp3');
+        this.load.image('bg', 'images/bg.png');
     }
 
     create() {
-        // Affichage du fond d'écran
-        this.add
-            .image(this.scale.width / 2, this.scale.height / 2, 'arrier_plan')
-            .setDisplaySize(this.scale.width, this.scale.height);
+        this.createBackground();
+        this.createMusique();
+        this.createDechetsGroup();
+        this.createPoubelles();
+        this.createTextElements();
+        this.createUIButtons();
 
-        // Afficher les niveaux dynamiquement
-        this.afficherNiveaux();
-
-        // Ajout de l'icône d'information
-        const infoIcon = this.add.image(this.scale.width - 50, this.scale.height - 50, 'infoIcon').setInteractive();
-        infoIcon.on('pointerup', this.showRulesPopup, this);
+        this.input.keyboard.on('keydown-ESC', this.togglePause, this);
     }
 
-    afficherNiveaux() {
-        const spacing = 80;
-        const startY = 200;
-        const centerX = this.scale.width / 2;
+    update() {
+        if (this.vies <= 0) {
+            this.scene.start('EndScene', { score: this.score });
+        }
+    }
 
-        // Affichage des boutons des niveaux
-        Niveaux.forEach((niveau, index) => {
-            const text = this.add.text(centerX, startY + index * spacing, `Niveau ${index + 1}`, {
-                fontSize: '40px',
-                fill: '#fff',
-                backgroundColor: '#000',
-                padding: { x: 20, y: 10 },
-            }).setOrigin(0.5).setInteractive();
+    createBackground() {
+        this.add.image(this.cameras.main.centerX, this.cameras.main.centerY, 'bg')
+            .setDisplaySize(this.cameras.main.width, this.cameras.main.height);
+    }
 
-            text.on('pointerup', () => this.ouvrirNiveau(index));
-            text.on('pointerover', () => text.setStyle({ fill: '#000', backgroundColor: '#fff' }));
-            text.on('pointerout', () => text.setStyle({ fill: '#fff', backgroundColor: '#000' }));
+    createMusique() {
+        this.sound.add('energy', { volume: 0.5, loop: true }).play();
+    }
+
+    createPoubelles() {
+        this.poubelles = creerPoubelles(this);
+        this.poubelles.forEach(poubelle => {
+            poubelle.setInteractive()
+                .on('pointerover', () => this.zoomPoubelle(poubelle))
+                .on('pointerout', () => poubelle.setScale(1));
+            this.physics.world.enable(poubelle);
         });
+    }
+
+    zoomPoubelle(poubelle) {
+        poubelle.setScale(1.2);
+    }
+
+    createTextElements() {
+        this.scoreText = this.add.text(10, 10, `Score: ${this.score}`, {
+            fontSize: '24px',
+            fill: '#00ff00',
+        });
+        this.viesText = this.add.text(10, 40, `Vies: ${this.vies}`, {
+            fontSize: '24px',
+            fill: '#ff0000',
+        });
+        this.add.text(this.cameras.main.centerX, 10, `Niveau ${this.level}`, {
+            fontSize: '32px',
+            fill: '#0000ff',
+        }).setOrigin(0.5);
+    }
+
+    createDechetsGroup() {
+        this.dechetsGroup = this.physics.add.group();
+        this.time.addEvent({
+            delay: 1000 / this.vitesse,
+            callback: this.spawnDechet,
+            callbackScope: this,
+            loop: true
+        });
+    }
+
+    spawnDechet() {
+        const typeDechet = Phaser.Math.RND.pick(this.typesDechets);
+        const dechetData = dechets.find(d => d.categorie === typeDechet);
+
+        const dechet = this.dechetsGroup.create(
+            Phaser.Math.Between(100, this.sys.game.config.width - 100), 
+            -50, 
+            dechetData.nom
+        );
+
+        dechet.setDisplaySize(100, 100);
+        dechet.setVelocityY(this.vitesse * 100);
+        dechet.setInteractive()
+            .on('pointerdown', (pointer) => this.onDechetDragStart(dechet, pointer))
+            .on('pointerup', () => this.onDechetDrop(dechet));
+
+        dechet.setData('checked', false);
+        dechet.on('update', () => {
+            if (dechet.y > this.sys.game.config.height && !dechet.getData('checked')) {
+                this.loseLife(dechet);
+            }
+        });
+        dechet.categorie = dechetData.categorie;
+        this.physics.world.enable(dechet);
+    }
+
+    winScore(dechet) {
+        dechet.setData('checked', true);
+        this.score += 10;
+        this.scoreText.setText(`Score: ${this.score}`);
+        this.sound.play('success');
+        dechet.destroy();
+    }
+
+    loseLife(dechet) {
+        dechet.setData('checked', true);
+        this.vies -= 1;
+        this.viesText.setText(`Vies: ${this.vies}`);
+        this.sound.play('error');
+        dechet.destroy();
+    }
+
+    onDechetDragStart(dechet, pointer) {
+        dechet.setAlpha(0.7); 
+        this.input.on('pointermove', (pointer) => this.onDechetDragMove(dechet, pointer));
+    }
+
+    onDechetDragMove(dechet, pointer) {
+        dechet.x = pointer.x;
+        dechet.y = pointer.y;
+    }
+
+    onDechetDrop(dechet) {
+        dechet.setAlpha(1);
+        this.poubelles.forEach((poubelle) => {
+            if (this.physics.overlap(dechet, poubelle)) {
+                this.handleCollision(dechet, poubelle);
+            }
+        });
+    }
+
+    handleCollision(dechet, poubelle) {
+        if (poubelle.categorie.includes(dechet.categorie)) {
+            this.winScore(dechet);
+        } else {
+            this.loseLife(dechet);
+        }
+    }
+
+    createUIButtons() {
+        const pauseButton = this.add.text(this.cameras.main.width - 100, 20, 'Pause', {
+            fontSize: '24px',
+            fill: '#ffffff',
+            backgroundColor: '#333333',
+        }).setInteractive();
+
+        const menuButton = this.add.text(this.cameras.main.width - 100, 60, 'Menu', {
+            fontSize: '24px',
+            fill: '#ffffff',
+            backgroundColor: '#1a1a1a',
+        }).setInteractive();
+
+        const buyLifeButton = this.add.text(this.cameras.main.width - 200, 100, 'Vie (40 pts)', {
+            fontSize: '20px',
+            fill: '#ffffff',
+            backgroundColor: '#ff6347',
+        }).setInteractive();
+
+        pauseButton.on('pointerdown', () => this.togglePause());
+        menuButton.on('pointerdown', () => this.scene.start('LevelScene'));
+        buyLifeButton.on('pointerdown', () => this.buyLife());
+    }
+
+    buyLife() {
+        if (this.score >= 40) {
+            this.score -= 40;
+            this.vies += 1;
+            this.scoreText.setText(`Score: ${this.score}`);
+            this.viesText.setText(`Vies: ${this.vies}`);
+            this.sound.play('success');
+        } else {
+            this.sound.play('error');
+        }
     }
 
     ouvrirNiveau(indiceNiv) {
@@ -55,43 +200,18 @@ export default class GameScene extends Phaser.Scene {
         this.tempsLimite = niveauData.tempsLimite;
         this.vies = 3;
         this.score = 0;
-
-        // Passer à la scène UserInterfaceScene avec les données du niveau
-        this.scene.start('UserInterfaceScene', {
-            niveau: this.ActuelNiveau,
-            vies: this.vies,
-            score: this.score,
-            dechetsRestants: this.dechetsRestants,
-            tempsLimite: this.tempsLimite,
-        });
     }
-
-    showRulesPopup() {
-        const popupWidth = 800;
-        const popupHeight = 400;
-
-        const popupBg = this.add.rectangle(this.scale.width / 2, this.scale.height / 2, popupWidth, popupHeight, 0x000000, 0.8);
-        const closeIcon = this.add.image(popupBg.x + popupWidth / 2 - 20, popupBg.y - popupHeight / 2 + 20, 'closeIcon').setInteractive();
-
-        const rulesText = this.add.text(
-            popupBg.x, popupBg.y,
-            'Règles du jeu:\nChaque type de déchet doit être placé dans la poubelle qui lui est destinée.\n' +
-            'Soyez attentif aux couleurs et aux symboles pour ne pas commettre d’erreurs !\n' +
-            'Cliquez sur les déchets pour les déplacer et les placer dans la bonne poubelle.\n\nBonne chance !\n\nAppuyez sur Échap pour fermer.',
-            { fontSize: '20px', fill: '#fff', align: 'center', wordWrap: { width: popupWidth - 40 } }
-        ).setOrigin(0.5);
-
-        closeIcon.on('pointerup', () => {
-            popupBg.destroy();
-            closeIcon.destroy();
-            rulesText.destroy();
-        });
-    }
-
-    update() {
-        // Gestion de la touche Échap pour fermer la scène
-        if (Phaser.Input.Keyboard.JustDown(this.input.keyboard.addKey('ESC'))) {
-            this.scene.stop();
+   // Fonction pour mettre en pause le jeu selon l'état actuel (pause ou reprise)
+    togglePause() {
+        if (this.physics.world.isPaused) {
+            this.physics.world.resume();
+            console.log('Reprise du jeu');  
+        } else {
+            this.physics.world.pause();
+            console.log('Jeu en pause');
         }
     }
+    
 }
+
+

@@ -1,53 +1,113 @@
-const Niveaux =[
-   {id: 1 , nombreDechet :5 ,tempsLimite :30},
-   {id: 2 , nombreDechet :8 ,tempsLimite :45},
-   {id: 3 , nombreDechet :13 ,tempsLimite :40},
-   {id: 4 , nombreDechet :17 ,tempsLimite :35},
-   {id: 5 , nombreDechet :20 ,tempsLimite :60},
-   
-]
+// Fichier: data.js
+export { categories, creerPoubelles, dechets, niveaux };
 
+// Configuration des déchets
+const dechets = [
+   { id: 1, nom: "Boîte en conserve", categorie: "metal", image: "boite_en_conserve.png" },
+   { id: 2, nom: "Canette", categorie: "metal", image: "canette.png" },
+   { id: 3, nom: "Couche", categorie: "non_triable", image: "couche.png" },
+   { id: 4, nom: "Journal", categorie: "papier", image: "journal.png" },
+   { id: 5, nom: "Papier froissé", categorie: "papier", image: "papier_froisse.png" },
+   { id: 6, nom: "Pile", categorie: "non_triable", image: "pile.png" },
+   { id: 7, nom: "Pot de yaourt", categorie: "plastique", image: "pot_de_yaourt.png" },
+   { id: 8, nom: "Reste de repas", categorie: "organique", image: "reste_de_repas.png" },
+];
 
-const Poubelles = [
+// Configuration des catégories de poubelles
+const categories = [
+    { id: 1, nom: "Plastique et Métaux", categorie: ["plastique", "metal"], couleurCorps: 0xffff00, couleurCouvercle: 0xffd700 }, // Jaune
+    { id: 2, nom: "Papier et Carton", categorie: "papier", couleurCorps: 0x87ceeb, couleurCouvercle: 0x4682b4 }, // Bleu
+    { id: 3, nom: "Organique", categorie: "organique", couleurCorps: 0x8b4513, couleurCouvercle: 0x654321 }, // Brun
+    { id: 4, nom: "Non triable", categorie: "non_triable", couleurCorps: 0x808080, couleurCouvercle: 0x696969 }, // Gris
+];
 
-   {id:1, couleur_poubelle : 'Verte', typeDechet : 'Verre (bouteilles, bocaux)'},
-   {id:2, couleur_poubelle : 'Jaune', typeDechet : 'Plastiques, cartons, emballages'},
-   {id:3, couleur_poubelle : 'Bleue', typeDechet :'Papier, journaux, prospectus'},
-   {id:4, couleur_poubelle : 'Grise', typeDechet : 'Ordures ménagères résiduelles'},
-   {id:5, couleur_poubelle : 'Marron', typeDechet : 'Biodéchets(déchets non dangereux biodégradables de jardin ou de parc)'},
-   {id:6, couleur_poubelle : 'Violet', typeDechet : 'Piles et batteries'}
+// Configuration des niveaux
+const niveaux = [
+   {
+       id: 1,
+       nom: "Débutant",
+       vitesse: 1,
+       typesDechets: ["plastique", "organique"],
+       vies: 5,
+   },
+   {
+       id: 2,
+       nom: "Apprenti",
+       vitesse: 1.5,
+       typesDechets: ["plastique", "organique", "papier"],
+       vies: 5,
+   },
+   {
+       id: 3,
+       nom: "Intermédiaire",
+       vitesse: 2,
+       typesDechets: ["plastique", "organique", "papier", "metal"],
+       vies: 4,
+   },
+   {
+       id: 4,
+       nom: "Avancé",
+       vitesse: 2.5,
+       typesDechets: ["plastique", "organique", "papier", "metal", "non_triable"],
+       vies: 3,
+   },
+   {
+       id: 5,
+       nom: "Expert",
+       vitesse: 3,
+       typesDechets: ["plastique", "organique", "papier", "metal", "non_triable"],
+       vies: 2,
+   },
+];
 
-   ]
-   
-   
-const Tabdechets = [
-       {id:1, dechet:'Bouteille en verre', image: './assets/bouteille-en-verre.png', poubelle: 'Verte'},
-       {id:2, dechet:'Bouteille en plastique', image: 'assets/bouteille-en-verre.png', poubelle: 'Jaune'},
-       {id:3, dechet:'Journal', image: './assets/journal.png' , poubelle: 'Bleue'},
-       {id:2, dechet:'Gobelet en plastique', image: './assets/goblet-en-plastique.png', poubelle: 'Jaune'},
-       {id:2, dechet:'Boîte de conserve', image: './assets/boite-de-consereve.png', poubelle: 'Jaune'},
-       {id:4, dechet:'Reste de repas', image: './assets/reste-de-repas.png', poubelle: 'Grise'},
-       {id:2, dechet:'Couche', image: './assets/couche.png', poubelle: 'Jaune'},
-       {id:6, dechet:'Pile', image: './assets/pile.png', poubelle: 'Violet'},
-       {id:2, dechet:'Canette en aluminium', image: './assets/canette-en-aluminium.png', poubelle: 'Jaune'},
-       {id:5, dechet:'feuille de plante', image: './assets/feuille-de-plante.png', poubelle: 'Marron'},
-       {id:4, dechet:'Pot de yaourt', image: './assets/pot-de-yaourt.png' , poubelle: 'Grise'}
-      
-   
-   ]
-   
-   
-const Couleurs = [
-      { corps: 0x00ff00, couvercle: 0x008000 },  // Vert
-      { corps: 0x0000ff, couvercle: 0x000080 },  // Bleu
-      { corps: 0xffff00, couvercle: 0x808000 },  // Jaune
-      { corps: 0x8B4513, couvercle: 0x5D3A1A },  // Marron
-      { corps: 0x800080, couvercle: 0x4B0082 },  // Violet
-      { corps: 0x808080, couvercle: 0x404040 }   // Gris
-  ];
+// Fonction pour créer les poubelles
+function creerPoubelles(scene) {
+    const positions = [
+        { x: 100, y: 500 },
+        { x: 450, y: 500 },
+        { x: 750, y: 500 },
+        { x: 1050, y: 500 },
+    ];
 
-export { Couleurs, Niveaux, Poubelles, Tabdechets };
+    const poubelles = [];
 
-//pour importer les données dans les fichiers de scènes, on utilise l'instruction suivante:
-//import Niveaux from '../data.js';
+    categories.forEach((cat, index) => {
+        // Conteneur pour regrouper les éléments de la poubelle
+        const poubelle = scene.add.container(positions[index].x, positions[index].y);
+        poubelle.setSize(200, 300); // Ajustement de la taille des poubelles
+        poubelle.setInteractive(); // Rendre la poubelle interactive
+        poubelle.categorie = cat.categorie; // Assigner la catégorie à la poubelle
 
+        // Dessin du corps de la poubelle (forme rectangulaire)
+        const corps = scene.add.graphics();
+        corps.fillStyle(cat.couleurCorps, 1);
+        corps.fillRoundedRect(-100, -150, 200, 300, 10); // Dessin du corps avec un rayon de coins de 10
+        poubelle.add(corps);
+
+        // Dessin du couvercle 
+        const couvercle = scene.add.graphics();
+        couvercle.fillStyle(cat.couleurCouvercle, 1);
+        couvercle.fillRoundedRect(-80, -120, 160, 20, 10); // Dessin du couvercle avec rayon de coins
+        poubelle.add(couvercle);
+
+        // Dessin d'une charnière pour l'ouverture
+        const charniere = scene.add.graphics();
+        charniere.fillStyle(0x555555, 1); // Couleur grise pour la charnière
+        charniere.fillRect(-5, -100, 10, 10); // Petite barre au centre supérieur de la poubelle
+        poubelle.add(charniere);
+
+        // Ajout du logo de recyclage au centre du corps
+        const symbole = scene.add.text(0, 0, '♻', {
+            font: '40px Arial',
+            color: '#ffffff',
+            align: 'center',
+        });
+        symbole.setOrigin(0.5); // Centrer le symbole dans la poubelle
+        poubelle.add(symbole);
+
+        // Ajout de la poubelle au tableau
+        poubelles.push(poubelle);
+    });
+
+    return poubelles;
+}
