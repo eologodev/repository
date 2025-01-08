@@ -62,7 +62,6 @@ export default class GameScene extends Phaser.Scene {
     zoomPoubelle(poubelle) {
         poubelle.setScale(1.2);
     }
-
     createTextElements() {
         this.scoreText = this.add.text(10, 10, `Score: ${this.score}`, {
             fontSize: '24px',
