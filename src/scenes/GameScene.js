@@ -6,7 +6,7 @@ export default class GameScene extends Phaser.Scene {
     }
 
     init(data) {
-        this.level = data.level || 1; // Niveau récupéré depuis le menu
+        this.level = data.level || 1;
         this.vies = niveaux[this.level - 1].vies;
         this.vitesse = niveaux[this.level - 1].vitesse;
         this.typesDechets = niveaux[this.level - 1].typesDechets;
@@ -14,11 +14,9 @@ export default class GameScene extends Phaser.Scene {
     }
 
     preload() {
-        // Chargement des images et sons
         dechets.forEach((dechet) => {
             this.load.image(dechet.nom, 'images/' + dechet.image);
         });
-
         this.load.audio('success', 'son/success.mp3');
         this.load.audio('error', 'son/error.mp3');
         this.load.audio('energy', 'son/energetic.mp3');
@@ -32,20 +30,11 @@ export default class GameScene extends Phaser.Scene {
         this.createPoubelles();
         this.createTextElements();
         this.createUIButtons();
-        this.createDialogBox();
 
         this.input.keyboard.on('keydown-ESC', this.togglePause, this);
-
-        this.events.on('resume', () => {    
-            this.createUIButtons();
-
-            // Réinitialiser le bouton de pause
-            this.input.keyboard.on('keydown-ESC', this.togglePause, this);  
-        });
     }
 
     update() {
-        // Vérifier si le joueur a perdu toutes ses vies
         if (this.vies <= 0) {
             this.scene.start('EndScene', { score: this.score });
         }
@@ -64,10 +53,9 @@ export default class GameScene extends Phaser.Scene {
         this.poubelles = creerPoubelles(this);
         this.poubelles.forEach(poubelle => {
             poubelle.setInteractive()
-                    .on('pointerover', () => this.zoomPoubelle(poubelle))
-                    .on('pointerout', () => poubelle.setScale(1));
-
-            this.physics.add.overlap(this.dechetsGroup, poubelle, this.handleCollision, null, this);
+                .on('pointerover', () => this.zoomPoubelle(poubelle))
+                .on('pointerout', () => poubelle.setScale(1));
+            this.physics.world.enable(poubelle);
         });
     }
 
@@ -79,24 +67,18 @@ export default class GameScene extends Phaser.Scene {
             fontSize: '24px',
             fill: '#00ff00',
         });
-
         this.viesText = this.add.text(10, 40, `Vies: ${this.vies}`, {
             fontSize: '24px',
             fill: '#ff0000',
         });
-
         this.add.text(this.cameras.main.centerX, 10, `Niveau ${this.level}`, {
             fontSize: '32px',
             fill: '#0000ff',
         }).setOrigin(0.5);
-
     }
 
     createDechetsGroup() {
-        // Créer un groupe pour les déchets
         this.dechetsGroup = this.physics.add.group();
-
-        // Lancer la génération des déchets
         this.time.addEvent({
             delay: 1000 / this.vitesse,
             callback: this.spawnDechet,
@@ -117,10 +99,9 @@ export default class GameScene extends Phaser.Scene {
 
         dechet.setDisplaySize(100, 100);
         dechet.setVelocityY(this.vitesse * 100);
-
         dechet.setInteractive()
-              .on('pointerdown', (pointer) => this.onDechetDragStart(dechet, pointer))
-              .on('pointerup', () => this.onDechetDrop(dechet));
+            .on('pointerdown', (pointer) => this.onDechetDragStart(dechet, pointer))
+            .on('pointerup', () => this.onDechetDrop(dechet));
 
         dechet.setData('checked', false);
         dechet.on('update', () => {
@@ -128,6 +109,8 @@ export default class GameScene extends Phaser.Scene {
                 this.loseLife(dechet);
             }
         });
+        dechet.categorie = dechetData.categorie;
+        this.physics.world.enable(dechet);
     }
 
     winScore(dechet) {
@@ -158,22 +141,15 @@ export default class GameScene extends Phaser.Scene {
 
     onDechetDrop(dechet) {
         dechet.setAlpha(1);
-        let isCorrectlyPlaced = false;
-
         this.poubelles.forEach((poubelle) => {
             if (this.physics.overlap(dechet, poubelle)) {
-            this.handleCollision(dechet, poubelle);
-            isCorrectlyPlaced = true;
+                this.handleCollision(dechet, poubelle);
             }
         });
-
-        if (!isCorrectlyPlaced) {
-            this.loseLife(dechet);
-        }
     }
 
     handleCollision(dechet, poubelle) {
-        if (dechet.texture.key === poubelle.categorie) {
+        if (poubelle.categorie.includes(dechet.categorie)) {
             this.winScore(dechet);
         } else {
             this.loseLife(dechet);
@@ -200,7 +176,7 @@ export default class GameScene extends Phaser.Scene {
         }).setInteractive();
 
         pauseButton.on('pointerdown', () => this.togglePause());
-        menuButton.on('pointerdown', () => this.showDialogBox());
+        menuButton.on('pointerdown', () => this.scene.start('LevelScene'));
         buyLifeButton.on('pointerdown', () => this.buyLife());
     }
 
@@ -216,74 +192,25 @@ export default class GameScene extends Phaser.Scene {
         }
     }
 
-    createDialogBox() {
-        this.dialogContainer = this.add.container(this.cameras.main.centerX, this.cameras.main.centerY);
-        const dialogBox = this.add.graphics();
-        dialogBox.fillStyle(0x000000, 0.7);
-        dialogBox.fillRoundedRect(-200, -150, 400, 300, 20);
-        this.dialogContainer.add(dialogBox);
-    
-        const dialogText = this.add.text(0, -100, 'Menu', {
-            fontSize: '32px',
-            fill: '#ffffff',
-        }).setOrigin(0.5);
-        this.dialogContainer.add(dialogText);
-    
-        
-        const resumeButton = this.add.text(0, 0, 'Reprendre', {
-            fontSize: '24px',
-            fill: '#ffffff',
-            backgroundColor: '#333333',
-        }).setOrigin(0.5).setInteractive();
-    
-      
-        const quitButton = this.add.text(0, 50, 'Quitter', {
-            fontSize: '24px',
-            fill: '#ffffff',
-            backgroundColor: '#333333',
-        }).setOrigin(0.5).setInteractive();
-    
-        //hover effect
-        resumeButton.on('pointerover', () => {
-            resumeButton.setStyle({ fill: '#ff0' });
-        });
-
-        resumeButton.on('pointerout', () => {
-            resumeButton.setStyle({ fill: '#fff' });
-        });
-
-        quitButton.on('pointerover', () => {
-            quitButton.setStyle({ fill: '#ff0' });
-        });
-
-        resumeButton.on('pointerdown', () => this.hideDialogBox());
-        quitButton.on('pointerdown', () => this.quitToMenu());
-    
-        this.dialogContainer.add(resumeButton);
-        this.dialogContainer.add(quitButton);
-    
-        this.dialogContainer.setAlpha(0);
+    ouvrirNiveau(indiceNiv) {
+        const niveauData = Niveaux[indiceNiv];
+        this.ActuelNiveau = niveauData.id;
+        this.dechetsRestants = niveauData.nombreDechet;
+        this.tempsLimite = niveauData.tempsLimite;
+        this.vies = 3;
+        this.score = 0;
     }
-    
-
-    showDialogBox() {
-        this.dialogContainer.setAlpha(1);
-        this.scene.pause();
-    }
-
-    hideDialogBox() {
-        this.dialogContainer.setAlpha(0);
-        this.scene.resume();
-    }
-    quitToMenu() {
-        this.scene.start('MenuScene');
-    }
-
+   // Fonction pour mettre en pause le jeu selon l'état actuel (pause ou reprise)
     togglePause() {
-        if (this.scene.isPaused()) {
-            this.scene.resume();
+        if (this.physics.world.isPaused) {
+            this.physics.world.resume();
+            console.log('Reprise du jeu');  
         } else {
-            this.scene.pause();
+            this.physics.world.pause();
+            console.log('Jeu en pause');
         }
     }
+    
 }
+
+

@@ -60,10 +60,10 @@ const niveaux = [
    },
 ];
 
-
+// Fonction pour créer les poubelles
 function creerPoubelles(scene) {
     const positions = [
-        { x: 150, y: 500 },
+        { x: 100, y: 500 },
         { x: 450, y: 500 },
         { x: 750, y: 500 },
         { x: 1050, y: 500 },
@@ -74,26 +74,26 @@ function creerPoubelles(scene) {
     categories.forEach((cat, index) => {
         // Conteneur pour regrouper les éléments de la poubelle
         const poubelle = scene.add.container(positions[index].x, positions[index].y);
-        poubelle.setSize(500, 800); // Taille de la poubelle
-        poubelle.setInteractive();
-        poubelle.categorie = cat.categorie;
+        poubelle.setSize(200, 300); // Ajustement de la taille des poubelles
+        poubelle.setInteractive(); // Rendre la poubelle interactive
+        poubelle.categorie = cat.categorie; // Assigner la catégorie à la poubelle
 
         // Dessin du corps de la poubelle (forme rectangulaire)
         const corps = scene.add.graphics();
         corps.fillStyle(cat.couleurCorps, 1);
-        corps.fillRoundedRect(-100, -150, 200, 300, 10); // Dessin du corps
+        corps.fillRoundedRect(-100, -150, 200, 300, 10); // Dessin du corps avec un rayon de coins de 10
         poubelle.add(corps);
 
         // Dessin du couvercle 
         const couvercle = scene.add.graphics();
         couvercle.fillStyle(cat.couleurCouvercle, 1);
-        couvercle.fillRoundedRect(-80, -120, 160, 20, 10); // Dessin du couvercle
+        couvercle.fillRoundedRect(-80, -120, 160, 20, 10); // Dessin du couvercle avec rayon de coins
         poubelle.add(couvercle);
 
         // Dessin d'une charnière pour l'ouverture
         const charniere = scene.add.graphics();
         charniere.fillStyle(0x555555, 1); // Couleur grise pour la charnière
-        charniere.fillRect(-5, -100, 10, 10); // Petite barre au centre supérieur
+        charniere.fillRect(-5, -100, 10, 10); // Petite barre au centre supérieur de la poubelle
         poubelle.add(charniere);
 
         // Ajout du logo de recyclage au centre du corps
@@ -102,7 +102,7 @@ function creerPoubelles(scene) {
             color: '#ffffff',
             align: 'center',
         });
-        symbole.setOrigin(0.5);
+        symbole.setOrigin(0.5); // Centrer le symbole dans la poubelle
         poubelle.add(symbole);
 
         // Ajout de la poubelle au tableau
